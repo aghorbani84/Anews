@@ -36,11 +36,11 @@ async def get_news(lang: str = "en"):
             response.raise_for_status() # اگر status code خطا بود، ارور بدهد
             data = response.json()
     except httpx.RequestError as e:
-        print(f"❌ Connection Error: {e}")
-        raise HTTPException(status_code=503, detail=f"Failed to connect to news API: {e}")
+        # HTTPX exceptions may include the full request URL, including the API token.
+        raise HTTPException(status_code=503, detail="Failed to connect to news API") from e
     except Exception as e:
-        print(f"❌ API Error: {e}")
-        raise HTTPException(status_code=500, detail="Error processing news API response")
+        # Do not log upstream exception text: it can contain credential-bearing URLs.
+        raise HTTPException(status_code=500, detail="Error processing news API response") from e
     
     articles = []
     # بررسی ساختار جیسون برگشتی از Webz.io
